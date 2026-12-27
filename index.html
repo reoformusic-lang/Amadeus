@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="RealAmadeusを調査して再構成した、非営利のファンメイド対話AIアプリ。">
+  <title>Amadeus</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="siteView" class="site-view">
+    <div class="binary-field" id="binaryField" aria-hidden="true"></div>
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="site-status">
+        <span class="status-dot"></span><span>SYSTEM_ONLINE</span>
+        <time id="siteClock">00:00:00.00</time>
+      </div>
+      <button id="siteLanguage" class="site-language" type="button">EN</button>
+    </header>
+
+    <main>
+      <section class="site-page active" data-site-page="landing">
+        <div class="landing-inner">
+          <img class="landing-logo" src="assets/logo.svg" alt="Amadeus logo">
+          <h1 data-i18n="landingTitle">REAL AMADEUS RECREATION</h1>
+          <div class="gold-rule"></div>
+          <p data-i18n="landingLead">記憶・感情・音声・ミニゲームを備えた対話システムの再現プロジェクト。</p>
+          <nav class="landing-actions" aria-label="Main">
+            <a class="primary-action" href="#/app" data-i18n="webVersion">Web版を起動</a>
+            <a href="#/docs" data-i18n="docs">ドキュメント</a>
+            <a href="#/download" data-i18n="download">ダウンロード</a>
+            <a href="#/changelog" data-i18n="changelog">変更履歴</a>
+            <a href="https://github.com/dsuv-sg/RealAmadeus" target="_blank" rel="noopener noreferrer" data-i18n="originalRepo">原作リポジトリ</a>
+          </nav>
+          <p class="fan-note" data-i18n="fanNote">非営利の二次創作再現です。Live2Dモデル等の権利物は同梱していません。</p>
+        </div>
+      </section>
+
+      <section class="site-page docs-page" data-site-page="docs">
+        <div class="docs-shell">
+          <aside class="docs-sidebar">
+            <a href="#/" data-i18n="back">← 戻る</a>
+            <a href="#/docs" class="active" data-i18n="gettingStarted">はじめに</a>
+            <a href="#/app" data-i18n="launchApp">アプリ起動</a>
+            <a href="#/download" data-i18n="download">ダウンロード</a>
+            <a href="#/changelog" data-i18n="changelog">変更履歴</a>
+          </aside>
+          <article class="docs-content">
+            <p class="eyebrow">DOCUMENTATION</p>
+            <h1 data-i18n="docsTitle">使い方</h1>
+            <h2 data-i18n="loginTitle">ログイン</h2>
+            <p data-i18n="loginBody">USER IDに Salieri、PASSWORDに MakiseKurisu のどちらかを入力すると起動します。設定でログイン画面を省略できます。</p>
+            <h2 data-i18n="apiTitle">AIプロバイダー</h2>
+            <p data-i18n="apiBody">初期状態ではAPIキー不要のDemoで動作します。CONFIGからOpenAI、Gemini、Claude、Groq、Vertex AI、Ollama、OpenRouterへ切り替えられます。キーはブラウザのlocalStorageに保存されます。</p>
+            <h2 data-i18n="controlsTitle">操作</h2>
+            <dl class="control-list">
+              <div><dt>Tab / 右クリック</dt><dd data-i18n="controlMenu">メニュー</dd></div>
+              <div><dt>WASD / 矢印</dt><dd data-i18n="controlSelect">項目選択</dd></div>
+              <div><dt>Enter</dt><dd data-i18n="controlAdvance">送信・会話送り・決定</dd></div>
+              <div><dt>Backspace</dt><dd data-i18n="controlClose">パネルを閉じる</dd></div>
+              <div><dt>F3</dt><dd data-i18n="controlAuto">オートモード切替</dd></div>
+              <div><dt>F11</dt><dd data-i18n="controlFullscreen">全画面切替</dd></div>
+              <div><dt>Ctrl+C</dt><dd data-i18n="controlCancel">応答キャンセル</dd></div>
+            </dl>
+            <h2 data-i18n="memoryTitle">記憶とRAG</h2>
+            <p data-i18n="memoryBody">名前・事実・出来事を端末内に保存し、関連する記憶を次の応答へ渡します。会話はCONFIGからJSONで書き出し・読み込みできます。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="site-page" data-site-page="download">
+        <div class="simple-page">
+          <p class="eyebrow">DEPLOYMENT</p>
+          <h1 data-i18n="download">ダウンロード</h1>
+          <p data-i18n="downloadLead">この再現版は依存パッケージなしで動作します。静的ホスティング、または同梱Nodeサーバーで起動できます。</p>
+          <div class="download-grid">
+            <article>
+              <h2>Web / PWA</h2>
+              <p data-i18n="downloadWeb">GitHub Pagesなどの静的ホスティングへそのまま配置できます。</p>
+              <a href="#/app" data-i18n="launchApp">アプリ起動</a>
+            </article>
+            <article>
+              <h2>Self-host</h2>
+              <p><code>npm start</code></p>
+              <p data-i18n="downloadServer">API中継、FreeAPI用サーバーキー、SSEストリーミングを利用できます。</p>
+            </article>
+            <article>
+              <h2>Original V2</h2>
+              <p data-i18n="downloadOriginal">Rust / Tauri版の公式配布物は原作リポジトリを確認してください。</p>
+              <a href="https://github.com/dsuv-sg/RealAmadeus/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+            </article>
+          </div>
+          <a class="back-link" href="#/" data-i18n="back">← 戻る</a>
+        </div>
+      </section>
+
+      <section class="site-page" data-site-page="changelog">
+        <div class="simple-page narrow">
+          <p class="eyebrow">CHANGE LOG</p>
+          <h1 data-i18n="changelog">変更履歴</h1>
+          <article class="release-entry">
+            <header><strong>Recreation 1.0.0</strong><time>2026-12-28</time></header>
+            <ul>
+              <li data-i18n="change1">ログイン、起動画面、会話、感情アバター、メニューを再構成</li>
+              <li data-i18n="change2">複数LLM、ストリーミング、記憶、ローカルRAG、音声入出力に対応</li>
+              <li data-i18n="change3">バックログ、設定、ステータス、実績、ミニゲーム、書き出し・読み込みを実装</li>
+            </ul>
+          </article>
+          <article class="release-entry muted-entry">
+            <header><strong>Original RealAmadeus V2.0.0R</strong><time>2026-11-23</time></header>
+            <p data-i18n="changeOriginal">原作はRust、Leptos/WASM、axum、Tauri 2、Live2Dで構成され、Webとデスクトップへ展開されています。</p>
+          </article>
+          <a class="back-link" href="#/" data-i18n="back">← 戻る</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="appView" class="app-view" hidden>
+    <div class="mobile-topbar" id="mobileTopbar" hidden>
+      <button type="button" id="mobileSettingsButton">設定</button>
+      <div class="provider-marquee" id="providerMarquee">FreeAPI / demo</div>
+      <button type="button" id="mobileLogButton">ログ</button>
+    </div>
+
+    <div class="window-frame" id="windowFrame">
+      <div class="stage" id="stage">
+        <div class="stage-background" aria-hidden="true">
+          <div class="binary-columns" id="appBinary"></div>
+        </div>
+
+        <section class="system-panel" id="systemPanel" aria-label="Amadeus System">
+          <div class="title-bar"><span>Amadeus.system</span><span id="titleClock"></span></div>
+
+          <div class="screen login-screen active" id="loginScreen">
+            <img class="login-logo" src="assets/logo.svg" alt="Amadeus">
+            <form id="loginForm" class="login-form" autocomplete="off">
+              <label><span>USER ID</span><input id="loginId" name="userId" autocomplete="username" spellcheck="false"></label>
+              <label><span>PASSWORD</span><input id="loginPassword" name="password" type="password" autocomplete="current-password"></label>
+              <button class="login-submit" type="submit" aria-label="Login"><span>➜</span></button>
+              <p class="login-error" id="loginError" role="alert"></p>
+            </form>
+            <p class="login-hint">Salieri / MakiseKurisu</p>
+          </div>
+
+          <div class="screen boot-screen" id="bootScreen" aria-live="polite">
+            <pre id="bootLog"></pre>
+            <img id="bootLogo" class="boot-logo" src="assets/logo.svg" alt="Amadeus" hidden>
+            <button id="skipBootButton" class="skip-boot" type="button">SKIP</button>
+          </div>
+
+          <div class="screen chat-screen" id="chatScreen">
+            <div class="auto-label" id="autoLabel" hidden>Auto</div>
+            <div class="avatar-wrap" id="avatarWrap">
+              <img id="customAvatar" class="custom-avatar" alt="" hidden>
+              <svg id="avatarSvg" class="avatar-svg" viewBox="0 0 640 780" role="img" aria-label="Amadeus avatar" data-emotion="NORMAL">
+                <defs>
+                  <linearGradient id="hairGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#8a4a35"/><stop offset=".48" stop-color="#5d2d24"/><stop offset="1" stop-color="#2d1718"/>
+                  </linearGradient>
+                  <linearGradient id="skinGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffe4d2"/><stop offset="1" stop-color="#f2b99d"/>
+                  </linearGradient>
+                  <linearGradient id="coatGradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#9b968d"/>
+                  </linearGradient>
+                  <radialGradient id="irisGradient"><stop offset="0" stop-color="#bfe9ff"/><stop offset=".45" stop-color="#2877b8"/><stop offset="1" stop-color="#102b55"/></radialGradient>
+                  <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".55"/></filter>
+                </defs>
+                <g class="avatar-body" filter="url(#softShadow)">
+                  <path class="hair-back" d="M170 145 C105 245 112 470 82 690 L205 742 C218 610 226 520 238 430 L402 430 C416 535 428 625 438 742 L560 688 C530 455 540 245 468 142 C398 58 238 58 170 145Z" fill="url(#hairGradient)"/>
+                  <path d="M282 392 h76 l18 92 h-112Z" fill="#e9a98d"/>
+                  <path d="M128 780 C145 625 190 535 262 492 L320 570 L378 492 C452 536 496 628 514 780Z" fill="url(#coatGradient)"/>
+                  <path d="M245 500 L320 610 L395 500 L368 780 L272 780Z" fill="#20242c"/>
+                  <path d="M306 548 h28 l-5 48 22 112 -31 48 -31 -48 22 -112Z" fill="#8f1f2d"/>
+                  <path d="M262 492 L320 570 L292 780 L178 780 C188 650 218 550 262 492Z" fill="#d8d2c7" opacity=".9"/>
+                  <path d="M378 492 L320 570 L348 780 L464 780 C452 650 422 550 378 492Z" fill="#c9c2b7" opacity=".92"/>
+                  <g class="head-group" id="headGroup">
+                    <ellipse cx="320" cy="292" rx="132" ry="158" fill="url(#skinGradient)"/>
+                    <path d="M188 275 C176 145 238 76 320 76 C414 76 466 151 454 285 C438 205 410 168 372 148 C386 190 388 222 382 252 C350 178 286 151 238 190 C213 211 198 240 188 275Z" fill="url(#hairGradient)"/>
+                    <path d="M190 238 C164 360 178 500 150 650 L226 628 C220 500 224 390 238 300Z" fill="url(#hairGradient)"/>
+                    <path d="M450 238 C478 365 464 505 492 650 L416 628 C422 500 418 390 402 300Z" fill="url(#hairGradient)"/>
+                    <path d="M238 151 C286 112 354 110 404 151" fill="none" stroke="#b56a49" stroke-width="5" opacity=".55"/>
+                    <g class="brows" fill="none" stroke="#4a241f" stroke-width="7" stroke-linecap="round">
+                      <path class="brow brow-left" d="M226 282 Q262 268 296 281"/>
+                      <path class="brow brow-right" d="M344 281 Q378 268 414 282"/>
+                    </g>
+                    <g class="eyes">
+                      <g class="eye eye-left">
+                        <path d="M228 318 Q262 292 298 318 Q264 342 228 318Z" fill="#fff"/>
+                        <g class="pupil pupil-left"><circle cx="263" cy="317" r="19" fill="url(#irisGradient)"/><circle cx="263" cy="317" r="8" fill="#07111f"/><circle cx="270" cy="309" r="4" fill="#fff"/></g>
+                        <path class="upper-lid" d="M226 318 Q262 290 300 318" fill="none" stroke="#2b1717" stroke-width="7" stroke-linecap="round"/>
+                      </g>
+                      <g class="eye eye-right">
+                        <path d="M342 318 Q378 292 414 318 Q378 342 342 318Z" fill="#fff"/>
+                        <g class="pupil pupil-right"><circle cx="379" cy="317" r="19" fill="url(#irisGradient)"/><circle cx="379" cy="317" r="8" fill="#07111f"/><circle cx="386" cy="309" r="4" fill="#fff"/></g>
+                        <path class="upper-lid" d="M340 318 Q378 290 416 318" fill="none" stroke="#2b1717" stroke-width="7" stroke-linecap="round"/>
+                      </g>
+                    </g>
+                    <path d="M320 330 Q314 356 324 364" fill="none" stroke="#cf866e" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse class="blush blush-left" cx="238" cy="374" rx="34" ry="13" fill="#ff8d9d" opacity="0"/>
+                    <ellipse class="blush blush-right" cx="402" cy="374" rx="34" ry="13" fill="#ff8d9d" opacity="0"/>
+                    <path id="mouthPath" class="mouth" d="M292 402 Q320 414 348 402" fill="none" stroke="#8d3d45" stroke-width="6" stroke-linecap="round"/>
+                    <ellipse id="mouthOpen" class="mouth-open" cx="320" cy="406" rx="17" ry="3" fill="#6f2731" opacity="0"/>
+                    <path d="M206 188 l28 18 M434 188 l-28 18" stroke="#d49e38" stroke-width="5" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </svg>
+              <div class="avatar-scanlines" aria-hidden="true"></div>
+            </div>
+
+            <div class="chat-controls">
+              <div class="dialogue-box" id="dialogueBox" hidden>
+                <div class="speaker-name">amadeus_kurisu</div>
+                <p id="dialogueText"></p>
+                <button id="advanceButton" class="advance-button" type="button" aria-label="Advance">▼</button>
+                <button id="cancelButton" class="cancel-button" type="button" hidden>CTRL+Cでキャンセル</button>
+              </div>
+              <form class="input-bar" id="chatForm" hidden>
+                <button id="micButton" class="mic-button" type="button" aria-label="Voice input">🎤</button>
+                <input id="chatInput" autocomplete="off" placeholder="メッセージを入力" aria-label="Message">
+                <button id="sendButton" type="submit">SEND</button>
+              </form>
+              <div class="chat-triggers" id="chatTriggers" hidden>
+                <button id="miniGameButton" type="button">MINI GAME</button>
+                <button id="achievementsButton" type="button">ACHIEVEMENTS</button>
+              </div>
+            </div>
+            <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <nav class="menu-panel" id="menuPanel" aria-label="System menu" hidden>
+          <div class="menu-computer" aria-hidden="true"><div class="menu-screen"></div><div class="menu-tower"></div></div>
+          <div class="menu-items" id="menuItems">
+            <button type="button" data-menu-action="backlog"><span class="menu-icon">▤</span><span>BACK<br>LOG</span></button>
+            <button type="button" data-menu-action="config"><span class="menu-icon">⚙</span><span>CONFIG</span></button>
+            <button type="button" data-menu-action="status"><span class="menu-icon">▦</span><span>STATUS</span></button>
+            <button type="button" data-menu-action="screen"><span class="menu-icon">⛶</span><span id="screenModeLabel">FULL<br>SCREEN</span></button>
+            <button type="button" data-menu-action="changelog"><span class="menu-icon">≡</span><span>CHANGE<br>LOG</span></button>
+            <button type="button" data-menu-action="logout"><span class="menu-icon">↩</span><span>LOGOUT</span></button>
+            <button type="button" data-menu-action="help"><span class="menu-icon">?</span><span>HELP</span></button>
+            <button type="button" data-menu-action="shutdown"><span class="menu-icon">⏻</span><span>SHUT<br>DOWN</span></button>
+            <button type="button" data-menu-action="close"><span class="menu-icon">×</span><span>CLOSE<br>MENU</span></button>
+          </div>
+        </nav>
+
+        <section class="overlay" id="backlogOverlay" data-overlay="backlog" hidden>
+          <div class="overlay-card wide-card">
+            <header><h2>BACKLOG</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <div class="backlog-list" id="backlogList"></div>
+          </div>
+        </section>
+
+        <section class="overlay" id="configOverlay" data-overlay="config" hidden>
+          <div class="overlay-card config-card">
+            <header><h2>CONFIG</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <div class="config-layout">
+              <nav class="config-tabs" id="configTabs">
+                <button type="button" data-config-tab="system" class="active">System</button>
+                <button type="button" data-config-tab="text">Text</button>
+                <button type="button" data-config-tab="sound">Sound</button>
+                <button type="button" data-config-tab="graphics">Graphics</button>
+                <button type="button" data-config-tab="api">API</button>
+              </nav>
+              <form id="configForm" class="config-form">
+                <section data-config-panel="system">
+                  <label>表示言語<select id="configLanguage"></select></label>
+                  <label>会話言語<select id="configChatLanguage"></select></label>
+                  <label class="check-row"><input type="checkbox" id="configSkipLogin"> ログイン画面をスキップ</label>
+                  <label class="check-row"><input type="checkbox" id="configSkipLoading"> 起動画面をスキップ</label>
+                  <label class="check-row"><input type="checkbox" id="configRightClick"> 右クリックでメニュー</label>
+                  <label class="check-row"><input type="checkbox" id="configEyeTracking"> 視線追跡</label>
+                  <label class="check-row"><input type="checkbox" id="configNotifications"> 通知を表示</label>
+                  <label class="check-row"><input type="checkbox" id="configLightweight"> 軽量モード</label>
+                  <label>カスタムアバター画像URL<input id="configAvatarUrl" type="url" placeholder="https://..."></label>
+                </section>
+                <section data-config-panel="text" hidden>
+                  <label>文字速度 <output id="textSpeedOutput"></output><input id="configTextSpeed" type="range" min="0.1" max="3" step="0.1"></label>
+                  <label class="check-row"><input type="checkbox" id="configAutoMode"> オートモード</label>
+                  <label>オート待機時間 <output id="autoSpeedOutput"></output><input id="configAutoSpeed" type="range" min="1" max="10" step="0.1"></label>
+                  <div class="config-separator"></div>
+                  <div class="io-row"><span>会話を書き出す</span><button id="exportButton" type="button">書き出す</button></div>
+                  <div class="io-row"><span>会話を読み込む</span><button id="importButton" type="button">読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+                  <p class="config-status" id="configStatus" role="status"></p>
+                </section>
+                <section data-config-panel="sound" hidden>
+                  <label>マスター音量 <output data-volume-output="configMasterVol"></output><input id="configMasterVol" type="range" min="0" max="1" step="0.05"></label>
+                  <label>BGM音量 <output data-volume-output="configBgmVol"></output><input id="configBgmVol" type="range" min="0" max="1" step="0.05"></label>
+                  <label>SE音量 <output data-volume-output="configSeVol"></output><input id="configSeVol" type="range" min="0" max="1" step="0.05"></label>
+                  <label>Voice音量 <output data-volume-output="configVoiceVol"></output><input id="configVoiceVol" type="range" min="0" max="1" step="0.05"></label>
+                  <label class="check-row"><input type="checkbox" id="configTtsEnabled"> ブラウザ音声合成（TTS）</label>
+                  <label>読み上げ速度<input id="configTtsRate" type="range" min="0.5" max="1.8" step="0.05"></label>
+                  <label>声の高さ<input id="configTtsPitch" type="range" min="0.5" max="1.8" step="0.01"></label>
+                  <label class="check-row"><input type="checkbox" id="configSttEnabled"> 音声入力（STT）</label>
+                </section>
+                <section data-config-panel="graphics" hidden>
+                  <label>画面モード<select id="configScreenMode"><option value="0">Fullscreen</option><option value="1">Windowed</option></select></label>
+                  <label>解像度<select id="configResolution"><option value="0">1920×1080</option><option value="1">1600×900</option><option value="2">1280×720</option></select></label>
+                  <p class="config-note">ステージは16:9で自動スケーリングされます。解像度設定は互換性のため保持されます。</p>
+                </section>
+                <section data-config-panel="api" hidden>
+                  <label>プロバイダー<select id="configProvider"></select></label>
+                  <div id="quotaBox" class="quota-box"></div>
+                  <label id="apiKeyRow">APIキー<input id="configApiKey" type="password" autocomplete="off" placeholder="sk-..."></label>
+                  <label id="modelRow">モデル<input id="configModel" autocomplete="off"></label>
+                  <label class="check-row"><input type="checkbox" id="configWebSearch"> Web検索（対応プロバイダーのみ）</label>
+                  <div id="openAiCompatibleRows">
+                    <label class="check-row"><input type="checkbox" id="configOpenAiCompatible"> OpenAI互換エンドポイント</label>
+                    <label>Base URL<input id="configOpenAiBaseUrl" type="url" placeholder="https://api.example.com/v1"></label>
+                  </div>
+                  <div id="vertexRows" hidden>
+                    <label>Vertex Project ID<input id="configVertexProject" autocomplete="off"></label>
+                    <label>Vertex Location<input id="configVertexLocation" autocomplete="off"></label>
+                    <p class="config-note">APIキー欄にはVertex APIキーまたはOAuthアクセストークンを入力してください。サービスアカウントJSONはサーバー環境変数で扱います。</p>
+                  </div>
+                  <div id="ollamaRows" hidden>
+                    <label>Ollama Host<input id="configOllamaHost" type="url"></label>
+                    <p class="config-note">ブラウザから直接接続できない場合は同梱サーバー経由で中継します。</p>
+                  </div>
+                  <div class="config-separator"></div>
+                  <label class="check-row"><input type="checkbox" id="configRagEnabled"> ローカル記憶RAG</label>
+                  <label>RAG Top-K<input id="configRagTopK" type="number" min="1" max="20" step="1"></label>
+                  <label>RAGしきい値<input id="configRagThreshold" type="number" min="0" max="1" step="0.01"></label>
+                </section>
+              </form>
+            </div>
+            <footer class="config-footer">
+              <button id="configCancel" type="button">Cancel</button>
+              <button id="configApply" type="button">Apply</button>
+            </footer>
+          </div>
+        </section>
+
+        <section class="overlay" id="statusOverlay" data-overlay="status" hidden>
+          <div class="overlay-card">
+            <header><h2>SYSTEM STATUS</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <div class="status-clock" id="statusClock"></div>
+            <dl class="status-grid" id="statusGrid"></dl>
+            <button id="statusAchievements" class="wide-button" type="button">★ ACHIEVEMENTS</button>
+            <div class="credits">
+              <p>Fan-made recreation inspired by RealAmadeus</p>
+              <p>Original project by DSUV / Elvelt</p>
+              <p>Derivative work of Steins;Gate 0</p>
+              <p>Non-commercial use only</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="overlay" id="achievementsOverlay" data-overlay="achievements" hidden>
+          <div class="overlay-card wide-card">
+            <header><h2>ACHIEVEMENTS</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <p class="achievement-progress" id="achievementProgress"></p>
+            <div class="achievement-list" id="achievementList"></div>
+          </div>
+        </section>
+
+        <section class="overlay" id="changelogOverlay" data-overlay="changelog" hidden>
+          <div class="overlay-card">
+            <header><h2>CHANGE LOG</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <article class="inapp-release"><h3>Recreation 1.0.0</h3><time>2026.12.28</time><ul><li>対話・感情・記憶・音声・実績・ミニゲームを再構成</li><li>複数LLMとSSEストリーミングに対応</li><li>権利物アセットを除いたクリーンルーム実装</li></ul></article>
+            <article class="inapp-release"><h3>Original V2.0.0R</h3><time>2026.11.23</time><p>Rust / Leptos / axum / Tauri / Live2Dによる原作リリース。</p></article>
+          </div>
+        </section>
+
+        <section class="overlay" id="helpOverlay" data-overlay="help" hidden>
+          <div class="overlay-card">
+            <header><h2>HELP</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <dl class="help-list">
+              <div><dt>Tab / 右クリック</dt><dd>メニューを開閉</dd></div>
+              <div><dt>Backspace</dt><dd>パネルを閉じる</dd></div>
+              <div><dt>WASD / 矢印</dt><dd>メニュー項目を選択</dd></div>
+              <div><dt>Enter</dt><dd>決定・送信・会話送り</dd></div>
+              <div><dt>Ctrl+C</dt><dd>応答をキャンセル</dd></div>
+              <div><dt>F3 / F11</dt><dd>オート / 全画面</dd></div>
+              <div><dt>/dev emotion smile</dt><dd>感情モーション確認</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="overlay minigame-overlay" id="minigameOverlay" data-overlay="minigame" hidden>
+          <div class="minigame-panel">
+            <header><h2>MINI GAME</h2><button class="overlay-close" data-close-overlay type="button">閉じる</button></header>
+            <div id="miniGameContent"></div>
+          </div>
+        </section>
+
+        <section class="overlay confirm-overlay" id="confirmOverlay" hidden>
+          <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmMessage">
+            <p id="confirmMessage"></p>
+            <div><button id="confirmNo" type="button">いいえ</button><button id="confirmYes" type="button">はい</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <button id="menuToggle" class="menu-toggle" type="button" hidden>MENU</button>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

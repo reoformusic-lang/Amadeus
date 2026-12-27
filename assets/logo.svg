@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" role="img" aria-labelledby="title desc">
+  <title id="title">Amadeus</title>
+  <desc id="desc">Gold triangular Amadeus recreation logo</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe36e"/><stop offset=".45" stop-color="#d49e38"/><stop offset="1" stop-color="#7c4a12"/>
+    </linearGradient>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+  </defs>
+  <g filter="url(#rough)" fill="none" stroke="url(#gold)" stroke-linejoin="miter">
+    <path d="M72 392 L438 54 L438 392 L650 392 L438 470 L438 392" stroke-width="34"/>
+    <path d="M205 392 L392 190 L392 392" stroke-width="28"/>
+    <path d="M286 318 H392" stroke-width="24"/>
+  </g>
+  <text x="360" y="438" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="72" font-weight="700" letter-spacing="8" fill="url(#gold)">AMADEUS</text>
+</svg>

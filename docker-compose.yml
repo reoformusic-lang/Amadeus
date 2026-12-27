@@ -1,0 +1,16 @@
+services:
+  real-amadeus-recreation:
+    build: .
+    ports:
+      - "127.0.0.1:9502:9502"
+    environment:
+      AI_STUDIO_API_KEY: ${AI_STUDIO_API_KEY:-}
+      FREEAPI_MODEL: ${FREEAPI_MODEL:-gemini-2.5-flash}
+      AMADEUS_FREEAPI_MAX: ${AMADEUS_FREEAPI_MAX:-65000}
+      ALLOW_PRIVATE_UPSTREAM: ${ALLOW_PRIVATE_UPSTREAM:-0}
+    volumes:
+      - amadeus-data:/data
+    restart: unless-stopped
+
+volumes:
+  amadeus-data:
