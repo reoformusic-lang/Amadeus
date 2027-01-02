@@ -318,6 +318,7 @@ function destroyLive2d() {
   try { state.live2d.app?.destroy?.(false, { children: true }); } catch { /* ignore */ }
   state.live2d.app = null;
   state.live2d.model = null;
+  state.live2d.fit = null;
   state.live2d.key = "";
   const canvas = $("#live2dCanvas");
   if (canvas) canvas.hidden = true;
@@ -353,15 +354,18 @@ async function initializeLive2d() {
     });
     const model = await window.PIXI.live2d.Live2DModel.from(modelPath, { autoInteract: false });
     app.stage.addChild(model);
+    const originalWidth = model.width || 1;
+    const originalHeight = model.height || 1;
     const fit = () => {
       const width = Math.max(320, wrap.clientWidth || 760);
       const height = Math.max(420, wrap.clientHeight || 960);
       app.renderer.resize(width, height);
-      const scale = Math.min(width / model.width, height / model.height) * 1.08;
+      const scale = Math.min(width / originalWidth, height / originalHeight) * 1.08;
       model.scale.set(scale);
-      model.x = (width - model.width * scale) / 2;
-      model.y = height - model.height * scale;
+      model.x = (width - originalWidth * scale) / 2;
+      model.y = height - originalHeight * scale;
     };
+    state.live2d.fit = fit;
     fit();
     window.addEventListener("resize", fit);
     state.live2d.app = app;
@@ -463,6 +467,7 @@ function finishBoot() {
   state.bootDone = true;
   clearTimeout(state.bootTimer);
   setScreen("chat");
+  requestAnimationFrame(() => state.live2d.fit?.());
   resetConversation(false);
   const greeting = greetingForHour(new Date().getHours());
   unlockAchievement("first_event");
