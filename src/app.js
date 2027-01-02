@@ -352,8 +352,12 @@ async function initializeLive2d() {
       antialias: true,
       autoStart: true
     });
-    const model = await window.PIXI.live2d.Live2DModel.from(modelPath, { autoInteract: false });
+    const model = await Promise.race([
+      window.PIXI.live2d.Live2DModel.from(modelPath, { autoInteract: false }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Live2D model load timed out")), 30000))
+    ]);
     app.stage.addChild(model);
+    model.anchor?.set?.(0.5, 1);
     const originalWidth = model.width || 1;
     const originalHeight = model.height || 1;
     const fit = () => {
@@ -362,8 +366,8 @@ async function initializeLive2d() {
       app.renderer.resize(width, height);
       const scale = Math.min(width / originalWidth, height / originalHeight) * 1.08;
       model.scale.set(scale);
-      model.x = (width - originalWidth * scale) / 2;
-      model.y = height - originalHeight * scale;
+      model.x = width / 2;
+      model.y = height;
     };
     state.live2d.fit = fit;
     fit();
@@ -405,16 +409,16 @@ function applySettingsToUi() {
   applyLocalUiAssets();
   const avatarUrl = settings.get("Config_AvatarImageUrl").trim();
   const live2dEnabled = settings.bool("Config_Live2DEnabled");
-  $("#customAvatar").hidden = live2dEnabled || !avatarUrl;
-  $("#avatarSvg").hidden = live2dEnabled || Boolean(avatarUrl);
-  if (avatarUrl && !live2dEnabled) $("#customAvatar").src = avatarUrl;
+  // Keep the fallback character visible until Live2D has actually loaded.
+  $("#customAvatar").hidden = !avatarUrl;
+  $("#avatarSvg").hidden = Boolean(avatarUrl);
+  if (avatarUrl) $("#customAvatar").src = avatarUrl;
   if (live2dEnabled) {
     initializeLive2d().then((ok) => {
-      if (!ok && settings.bool("Config_Live2DEnabled")) {
-        $("#customAvatar").hidden = !avatarUrl;
-        $("#avatarSvg").hidden = Boolean(avatarUrl);
-        if (avatarUrl) $("#customAvatar").src = avatarUrl;
-      }
+      if (!settings.bool("Config_Live2DEnabled")) return;
+      $("#customAvatar").hidden = ok || !avatarUrl;
+      $("#avatarSvg").hidden = ok || Boolean(avatarUrl);
+      if (!ok && avatarUrl) $("#customAvatar").src = avatarUrl;
     });
   } else {
     destroyLive2d();

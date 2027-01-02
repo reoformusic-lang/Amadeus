@@ -627,6 +627,7 @@ body.lightweight .avatar-body, body.lightweight .landing-logo { animation: none;
 }
 
 /* Optional local Live2D / original UI assets (not bundled) */
+.live2d-canvas[hidden] { display: none !important; }
 .live2d-canvas {
   position: relative;
   z-index: 1;
