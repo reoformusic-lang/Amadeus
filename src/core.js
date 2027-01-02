@@ -70,6 +70,11 @@ export const DEFAULT_SETTINGS = Object.freeze({
   Config_Experimental_RAG_Threshold: "0.18",
   Config_Experimental_RAG_ServerUrl: "http://localhost:5102",
   Config_AvatarImageUrl: "",
+  Config_Live2DEnabled: "0",
+  Config_Live2DCorePath: "local-assets/live2d/live2dcubismcore.min.js",
+  Config_Live2DModelPath: "local-assets/models/AmadeusKurisu5.0/reama5.0/Live2D紅莉栖forSDK5.0.model3.json",
+  Config_LocalUiEnabled: "0",
+  Config_LocalUiBasePath: "local-assets/images",
   Config_TtsRate: "1",
   Config_TtsPitch: "1.08"
 });

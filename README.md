@@ -19,6 +19,26 @@ npm start
 
 Node.js 18 以上が必要です。`npm install` は不要です。
 
+### OllamaローカルAIとして起動（推奨）
+
+UI、ログイン、起動画面、メニュー、記憶、実績などの良いところはそのままに、AIだけをPC内のOllamaへ接続します。
+
+1. [Ollama](https://ollama.com/download) をインストールする
+2. モデルを取得する
+
+```bash
+ollama pull llama3.2
+```
+
+3. Windowsでは `start-local.bat` をダブルクリックする。または次を実行する。
+
+```bash
+npm run local
+# http://127.0.0.1:9502/#/app
+```
+
+localhostで初回起動すると、プロバイダーは自動でOllama（`http://localhost:11434` / `llama3.2`）になり、ローカルLive2DとUI素材の読み込みも有効になります。素材がない場合はSVGアバターへ戻ります。モデルを変える場合はCONFIGのAPIタブで変更してください。
+
 ### ログイン
 
 - USER ID: `Salieri`
@@ -77,3 +97,29 @@ npm run check
 - This is a fan-made derivative work related to Steins;Gate 0.
 - Live2D Cubism Core、Live2D モデル、原作画像・フォント等は含まれていません。
 - 商用利用はできません。
+
+## ローカル素材について
+
+`local-assets/` は `.gitignore` で除外されています。権利上再配布できない素材を手元で試す場合は、このフォルダに置き、GitHubへpushしないでください。GitHub Pages版は素材なしでもSVGアバターで動作します。
+
+### 本家Live2D・UI素材をローカルAIへ組み込む
+
+本家素材は同梱していません。PCで必要なフォルダだけ取得し、このプロジェクトの `local-assets/` へ置いてください。
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/dsuv-sg/RealAmadeus.git RealAmadeus-original
+cd RealAmadeus-original
+git sparse-checkout set assets/public/resources/live2d assets/public/resources/models/AmadeusKurisu5.0 assets/public/resources/images assets/public/static
+```
+
+配置例:
+
+```text
+local-assets/
+  live2d/live2dcubismcore.min.js
+  models/AmadeusKurisu5.0/reama5.0/Live2D紅莉栖forSDK5.0.model3.json
+  images/
+  static/
+```
+
+その後 `npm start` で起動し、CONFIGで「ローカルLive2Dモデルを使う」と「ローカルUI素材を使う」を有効にしてください。AIの感情タグはLive2D表情へ、発話中は口パクへ接続されます。素材が読み込めない場合はSVGアバターへ戻ります。

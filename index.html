@@ -154,8 +154,18 @@
           </div>
 
           <div class="screen chat-screen" id="chatScreen">
+            <div class="chat-hud chat-hud-left" aria-hidden="true">
+              <span class="hud-system">AMADEUS SYSTEM</span>
+              <span class="hud-provider" id="providerHud">FreeAPI / demo</span>
+            </div>
+            <div class="chat-hud chat-hud-right" aria-hidden="true">
+              <span class="hud-observer">OBSERVER</span>
+              <time id="chatClock"></time>
+            </div>
             <div class="auto-label" id="autoLabel" hidden>Auto</div>
             <div class="avatar-wrap" id="avatarWrap">
+              <div class="avatar-halo" aria-hidden="true"></div>
+              <canvas id="live2dCanvas" class="live2d-canvas" hidden></canvas>
               <img id="customAvatar" class="custom-avatar" alt="" hidden>
               <svg id="avatarSvg" class="avatar-svg" viewBox="0 0 640 780" role="img" aria-label="Amadeus avatar" data-emotion="NORMAL">
                 <defs>
@@ -278,6 +288,13 @@
                   <label class="check-row"><input type="checkbox" id="configNotifications"> 通知を表示</label>
                   <label class="check-row"><input type="checkbox" id="configLightweight"> 軽量モード</label>
                   <label>カスタムアバター画像URL<input id="configAvatarUrl" type="url" placeholder="https://..."></label>
+                  <div class="config-separator"></div>
+                  <label class="check-row"><input type="checkbox" id="configLive2dEnabled"> ローカルLive2Dモデルを使う</label>
+                  <label>Cubism Coreパス<input id="configLive2dCore" type="text" placeholder="local-assets/live2d/live2dcubismcore.min.js"></label>
+                  <label>Live2Dモデル（.model3.json）パス<input id="configLive2dModel" type="text" placeholder="local-assets/models/AmadeusKurisu5.0/reama5.0/Live2D紅莉栖forSDK5.0.model3.json"></label>
+                  <label class="check-row"><input type="checkbox" id="configLocalUiEnabled"> ローカルUI素材を使う</label>
+                  <label>UI素材フォルダ<input id="configLocalUiBase" type="text" placeholder="local-assets/images"></label>
+                  <p class="config-note">本家素材は公開リポジトリへ入れず、PCの <code>local-assets/</code> に置いてください。素材がない場合はSVGアバターと通常UIで動作します。</p>
                 </section>
                 <section data-config-panel="text" hidden>
                   <label>文字速度 <output id="textSpeedOutput"></output><input id="configTextSpeed" type="range" min="0.1" max="3" step="0.1"></label>

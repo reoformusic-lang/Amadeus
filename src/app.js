@@ -48,8 +48,20 @@ const SITE_TEXT = {
 };
 
 function initializeSettings() {
+  const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
+  const firstLocalRun = isLocalHost && localStorage.getItem("Config_LocalAiInitialized") === null;
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+  }
+  if (firstLocalRun) {
+    // Keep the Amadeus UI/login/boot flow, but make a PC run local-first:
+    // Ollama for the AI and local-assets for Live2D/UI when present.
+    localStorage.setItem("Config_ApiProvider", "5");
+    localStorage.setItem("Config_ModelName_5", "llama3.2");
+    localStorage.setItem("Config_OllamaHost", "http://localhost:11434");
+    localStorage.setItem("Config_Live2DEnabled", "1");
+    localStorage.setItem("Config_LocalUiEnabled", "1");
+    localStorage.setItem("Config_LocalAiInitialized", "1");
   }
   for (const provider of PROVIDERS) {
     if (localStorage.getItem(`Config_ApiKey_${provider.id}`) === null) localStorage.setItem(`Config_ApiKey_${provider.id}`, "");
@@ -133,7 +145,8 @@ const state = {
   providerBuffers: {}, configProvider: settings.int("Config_ApiProvider", 8),
   miniGame: { mode: "menu", questions: [], index: 0, score: 0, revealed: false, selected: -1 },
   toastTimer: null, recognition: null, recording: false, bootTimer: null, bootDone: false,
-  speaking: false, lipTimer: null
+  speaking: false, lipTimer: null,
+  live2d: { app: null, model: null, loading: false, key: "", mouth: 0 }
 };
 
 function isMobileLayout() {
@@ -184,6 +197,8 @@ function updateClocks() {
   if (site) site.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}.${pad(Math.floor(now.getMilliseconds() / 10))}`;
   const title = $("#titleClock");
   if (title) title.textContent = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const chatClock = $("#chatClock");
+  if (chatClock && title) chatClock.textContent = title.textContent;
   const status = $("#statusClock");
   if (status && state.overlay === "status") status.textContent = title.textContent;
 }
@@ -258,15 +273,148 @@ function initializeApp() {
   }
 }
 
+const LIVE2D_EXPRESSIONS = {
+  NORMAL: "Normal", SMILE: "Smile", ANGRY: "Angry", SAD: "Sad",
+  SURPRISED: "Surprised", BLUSH: "Blushing", WINK: "Smile",
+  DISGUST: "Angry", SMUG: "Smile", THINKING: "Normal",
+  PANIC: "Surprised", SLEEPING: "Normal", SNEEZE: "Surprised"
+};
+const DEFAULT_LIVE2D_CORE = "local-assets/live2d/live2dcubismcore.min.js";
+const DEFAULT_LIVE2D_MODEL = "local-assets/models/AmadeusKurisu5.0/reama5.0/Live2D紅莉栖forSDK5.0.model3.json";
+
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[data-live2d-src="${CSS.escape(src)}"]`);
+    if (existing) {
+      if (existing.dataset.loaded === "1") resolve();
+      else {
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+      }
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.dataset.live2dSrc = src;
+    script.onload = () => { script.dataset.loaded = "1"; resolve(); };
+    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.append(script);
+  });
+}
+
+function setLive2dExpression(emotion) {
+  const model = state.live2d.model;
+  if (!model || typeof model.expression !== "function") return;
+  const name = LIVE2D_EXPRESSIONS[String(emotion || "NORMAL").toUpperCase()] || "Normal";
+  try {
+    const result = model.expression(name);
+    if (result && typeof result.catch === "function") result.catch(() => {});
+  } catch { /* Expression names differ by model; SVG fallback remains available. */ }
+}
+
+function destroyLive2d() {
+  try { state.live2d.model?.destroy?.(); } catch { /* ignore */ }
+  try { state.live2d.app?.destroy?.(false, { children: true }); } catch { /* ignore */ }
+  state.live2d.app = null;
+  state.live2d.model = null;
+  state.live2d.key = "";
+  const canvas = $("#live2dCanvas");
+  if (canvas) canvas.hidden = true;
+}
+
+async function initializeLive2d() {
+  if (!settings.bool("Config_Live2DEnabled")) {
+    destroyLive2d();
+    return false;
+  }
+  const corePath = settings.get("Config_Live2DCorePath").trim() || DEFAULT_LIVE2D_CORE;
+  const modelPath = settings.get("Config_Live2DModelPath").trim() || DEFAULT_LIVE2D_MODEL;
+  const key = `${corePath}\n${modelPath}`;
+  if (state.live2d.model && state.live2d.key === key) return true;
+  if (state.live2d.loading) return false;
+  state.live2d.loading = true;
+  try {
+    destroyLive2d();
+    await loadScriptOnce(corePath);
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js");
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js");
+    const canvas = $("#live2dCanvas");
+    const wrap = $("#avatarWrap");
+    if (!canvas || !wrap || !window.PIXI?.live2d?.Live2DModel) throw new Error("Live2D renderer unavailable");
+    canvas.hidden = false;
+    const app = new window.PIXI.Application({
+      view: canvas,
+      width: Math.max(320, wrap.clientWidth || 760),
+      height: Math.max(420, wrap.clientHeight || 960),
+      transparent: true,
+      antialias: true,
+      autoStart: true
+    });
+    const model = await window.PIXI.live2d.Live2DModel.from(modelPath, { autoInteract: false });
+    app.stage.addChild(model);
+    const fit = () => {
+      const width = Math.max(320, wrap.clientWidth || 760);
+      const height = Math.max(420, wrap.clientHeight || 960);
+      app.renderer.resize(width, height);
+      const scale = Math.min(width / model.width, height / model.height) * 1.08;
+      model.scale.set(scale);
+      model.x = (width - model.width * scale) / 2;
+      model.y = height - model.height * scale;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    state.live2d.app = app;
+    state.live2d.model = model;
+    state.live2d.key = key;
+    setLive2dExpression(state.emotion);
+    return true;
+  } catch (error) {
+    console.warn("Live2D local model could not be loaded; using SVG avatar.", error);
+    destroyLive2d();
+    return false;
+  } finally {
+    state.live2d.loading = false;
+  }
+}
+
+function applyLocalUiAssets() {
+  const enabled = settings.bool("Config_LocalUiEnabled");
+  document.body.classList.toggle("local-ui-assets", enabled);
+  if (!enabled) {
+    document.documentElement.style.removeProperty("--local-ui-background");
+    document.documentElement.style.removeProperty("--local-ui-logo");
+    return;
+  }
+  const base = (settings.get("Config_LocalUiBasePath").trim() || "local-assets/images").replace(/\/$/, "");
+  document.documentElement.style.setProperty("--local-ui-background", `url("${base}/background.png")`);
+  document.documentElement.style.setProperty("--local-ui-logo", `url("${base}/logo.png")`);
+}
+
 function applySettingsToUi() {
   document.body.classList.toggle("lightweight", settings.bool("Config_LightweightMode"));
   $("#providerMarquee").textContent = providerLabel();
+  const providerHud = $("#providerHud");
+  if (providerHud) providerHud.textContent = providerLabel();
   $("#autoLabel").hidden = !settings.bool("Config_AutoMode") || isMobileLayout();
   $("#screenModeLabel").innerHTML = settings.int("Config_ScreenMode", 1) === 0 ? "FULL<br>SCREEN" : "WINDOW";
+  applyLocalUiAssets();
   const avatarUrl = settings.get("Config_AvatarImageUrl").trim();
-  $("#customAvatar").hidden = !avatarUrl;
-  $("#avatarSvg").hidden = Boolean(avatarUrl);
-  if (avatarUrl) $("#customAvatar").src = avatarUrl;
+  const live2dEnabled = settings.bool("Config_Live2DEnabled");
+  $("#customAvatar").hidden = live2dEnabled || !avatarUrl;
+  $("#avatarSvg").hidden = live2dEnabled || Boolean(avatarUrl);
+  if (avatarUrl && !live2dEnabled) $("#customAvatar").src = avatarUrl;
+  if (live2dEnabled) {
+    initializeLive2d().then((ok) => {
+      if (!ok && settings.bool("Config_Live2DEnabled")) {
+        $("#customAvatar").hidden = !avatarUrl;
+        $("#avatarSvg").hidden = Boolean(avatarUrl);
+        if (avatarUrl) $("#customAvatar").src = avatarUrl;
+      }
+    });
+  } else {
+    destroyLive2d();
+  }
   const language = LANGUAGES[currentLanguageIndex()].code;
   state.siteLanguage = language === "ja" ? "ja" : "en";
   applySiteLanguage();
@@ -336,6 +484,7 @@ function resetConversation(clearBacklog = true) {
 function setEmotion(emotion) {
   state.emotion = String(emotion || "NORMAL").toUpperCase();
   $("#avatarSvg").dataset.emotion = state.emotion;
+  setLive2dExpression(state.emotion);
   updateMouth(0);
 }
 function updateMouth(amount) {
@@ -346,6 +495,11 @@ function updateMouth(amount) {
   open.setAttribute("ry", String(2 + value * 18));
   open.setAttribute("opacity", value > .04 ? ".92" : "0");
   path.setAttribute("opacity", value > .04 ? ".25" : "1");
+  state.live2d.mouth = value;
+  const coreModel = state.live2d.model?.internalModel?.coreModel;
+  if (coreModel?.setParameterValueById) {
+    try { coreModel.setParameterValueById("ParamMouthOpenY", value); } catch { /* model-specific */ }
+  }
 }
 function startLipSync() {
   clearInterval(state.lipTimer);
@@ -787,6 +941,9 @@ async function requestAssistant(payload) {
 
 function friendlyError(error) {
   const message = String(error?.message || error || "Unknown error");
+  if (settings.int("Config_ApiProvider", 8) === 5 && /fetch|network|failed|404|model|ECONNREFUSED/i.test(message)) {
+    return "Ollamaに接続できなかったわ。Ollamaを起動して、モデルを取得済みか確認して。例: ollama pull llama3.2";
+  }
   if (/API Key|401|403/i.test(message)) return "APIキーが受け付けられなかったみたい。CONFIGを確認して。";
   if (/429|quota|rate/i.test(message)) return "リクエストが多すぎるみたい。少し待ってから試して。";
   if (/model|404/i.test(message)) return "そのモデルは見つからなかった。モデル名を確認して。";
@@ -1094,6 +1251,11 @@ function loadConfigForm() {
   $("#configNotifications").checked = settings.bool("Config_DesktopNotifications");
   $("#configLightweight").checked = settings.bool("Config_LightweightMode");
   $("#configAvatarUrl").value = settings.get("Config_AvatarImageUrl");
+  $("#configLive2dEnabled").checked = settings.bool("Config_Live2DEnabled");
+  $("#configLive2dCore").value = settings.get("Config_Live2DCorePath", DEFAULT_LIVE2D_CORE);
+  $("#configLive2dModel").value = settings.get("Config_Live2DModelPath", DEFAULT_LIVE2D_MODEL);
+  $("#configLocalUiEnabled").checked = settings.bool("Config_LocalUiEnabled");
+  $("#configLocalUiBase").value = settings.get("Config_LocalUiBasePath", "local-assets/images");
   $("#configTextSpeed").value = settings.get("Config_TextSpeed", "1");
   $("#configAutoMode").checked = settings.bool("Config_AutoMode");
   $("#configAutoSpeed").value = settings.get("Config_AutoSpeed", "3");
@@ -1140,6 +1302,11 @@ function applyConfigForm() {
   settings.set("Config_DesktopNotifications", $("#configNotifications").checked ? "1" : "0");
   settings.set("Config_LightweightMode", $("#configLightweight").checked ? "1" : "0");
   settings.set("Config_AvatarImageUrl", $("#configAvatarUrl").value.trim());
+  settings.set("Config_Live2DEnabled", $("#configLive2dEnabled").checked ? "1" : "0");
+  settings.set("Config_Live2DCorePath", $("#configLive2dCore").value.trim() || DEFAULT_LIVE2D_CORE);
+  settings.set("Config_Live2DModelPath", $("#configLive2dModel").value.trim() || DEFAULT_LIVE2D_MODEL);
+  settings.set("Config_LocalUiEnabled", $("#configLocalUiEnabled").checked ? "1" : "0");
+  settings.set("Config_LocalUiBasePath", $("#configLocalUiBase").value.trim() || "local-assets/images");
   settings.set("Config_TextSpeed", $("#configTextSpeed").value);
   settings.set("Config_AutoMode", $("#configAutoMode").checked ? "1" : "0");
   settings.set("Config_AutoSpeed", $("#configAutoSpeed").value);
